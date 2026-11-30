@@ -822,12 +822,16 @@
 @media (min-width: 960px) {
   .apply__grid { align-items: start; }
   .pass-rig { --lan: 132px; max-width: 520px; margin: 0 0 0 auto; }
+  /* the straps are thrown over the joint band: the band runs behind them */
+  .apply::before { z-index: 0; }
+  .apply__grid { position: relative; z-index: 1; }
   .lanyard {
-    top: calc(12px - var(--section-y));
-    height: calc(var(--section-y) - 12px + var(--lan) - var(--hook));
+    top: calc(-7px - var(--section-y));
+    height: calc(var(--section-y) + 7px + var(--lan) - var(--hook));
     -webkit-mask: none;
     mask: none;
   }
+  .lanyard__strap { border-radius: 10px 10px 4px 4px; }
   .lanyard__strap--l { rotate: 6deg; }
   .lanyard__strap--r { rotate: -6deg; }
   .pass__top { padding: 50px 28px 20px; }
