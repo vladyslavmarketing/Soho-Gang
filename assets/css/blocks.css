@@ -1495,22 +1495,52 @@ html:not(.js) .float-tg { display: none; }
   background: var(--band) no-repeat 0 96% / 100% .14em;
   padding-bottom: .04em;
 }
-.founders { display: grid; gap: 18px; margin-top: 40px; }
-.founders[hidden] { display: none; }
-.founder { padding: 20px; border-radius: 22px; background: var(--cream); }
-.founder__photo {
+/* founders story: text cards + polaroids */
+.story { display: grid; gap: clamp(32px, 5vw, 64px); margin-top: clamp(36px, 5vw, 56px); }
+.story__row { display: grid; gap: 30px; align-items: center; justify-items: center; }
+.story__card {
+  justify-self: stretch;
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 24px;
+  background: var(--cream);
+  box-shadow: inset 0 0 0 1px rgba(90, 53, 64, .08), 0 22px 34px -26px rgba(90, 30, 45, .55);
+}
+.story__card p { font-size: 16.5px; line-height: 1.6; color: var(--ink-2); }
+.story__card p + p, .story__card ol + p { margin-top: 13px; }
+.story__card .story__lead { font-weight: 700; color: var(--ink); }
+.story__list { display: grid; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; counter-reset: story; }
+.story__list li { position: relative; padding-left: 46px; font-size: 16px; line-height: 1.55; color: var(--ink-2); counter-increment: story; }
+.story__list li b { color: var(--ink); }
+.story__list li::before {
+  content: counter(story);
+  position: absolute;
+  left: 0; top: 1px;
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 5;
-  border-radius: 14px;
-  background: url("../img/fur-small.jpg") center / 260px auto, var(--fur);
-  color: var(--white);
-  font-size: 64px;
-  font-weight: 900;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 247, 249, .8) 0, rgba(253, 228, 234, .5) 42%, rgba(230, 163, 179, .4) 100%),
+    url("../img/fur-small.jpg") center / 160px auto,
+    var(--fur);
+  box-shadow: 0 0 0 2px var(--cream), 0 0 0 3.5px var(--fur);
 }
-.founder__name { margin-top: 14px; font-size: 22px; font-weight: 800; }
-.founder__role { font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
-.founder__text { margin-top: 8px; color: var(--ink-2); }
+.story__card .story__punch { margin-top: 18px; font-size: clamp(21px, 2.3vw, 28px); font-weight: 800; line-height: 1.15; letter-spacing: -.025em; color: var(--ink); }
+.story__card .story__sign { margin-top: 16px; font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; text-align: right; color: var(--fur-text); }
+.story__snap { --snap-w: min(84%, 310px); }
+.story__snap .snap__shot { filter: none; }
+.story__snap .snap__shot::after { background-color: rgba(214, 208, 200, 0); }
+.story__pics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; width: 100%; max-width: 480px; }
+.story__pics .story__snap { --snap-w: 100%; }
+.story__pics .story__snap:last-child { margin-top: 26px; }
+@media (min-width: 900px) {
+  .story__row { grid-template-columns: minmax(0, 1.55fr) minmax(250px, 330px); gap: clamp(30px, 4vw, 60px); }
+  .story__row--flip { grid-template-columns: minmax(280px, 400px) minmax(0, 1.55fr); }
+}
 .about__values-title {
   margin: clamp(56px, 7vw, 96px) 0 clamp(24px, 3vw, 40px);
   font-size: clamp(1.7rem, 3.2vw, 2.8rem);

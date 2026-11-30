@@ -99,8 +99,8 @@ Settings → Pages → Source: «Deploy from a branch» → ветка `main`, �
 
 - **«Сколько существует студия?»** — в FAQ стоит `<details class="acc" hidden>` с текстом-заглушкой.
   Впишите год основания и пару слов о команде и уберите `hidden`. Чат подхватит вопрос сам.
-- **Основатели** — блок `<div class="founders" data-founders hidden>` в `#about`. Замените `[Имя]`, текст и
-  иллюстрацию на фото (`.founder__photo` → `<img>`), добавьте карточки и уберите `hidden`.
+- **Основатели** — блок `<div class="story">` в `#about`: две карточки с историей и три фото
+  (`assets/img/founders-both.webp`, `founder-nikita.webp`, `founder-dmitry.webp`, квадрат 640 px).
 - **Отзывы** — см. следующий раздел.
 
 Отзывы, людей и цифры на сайте не выдумываем.
