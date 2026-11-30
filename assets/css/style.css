@@ -1940,30 +1940,17 @@ html.js:not(.is-loaded) .vf-corner--br { translate: 14px 14px; }
   white-space: nowrap;
 }
 .stream__live .rec-dot { width: 7px; height: 7px; }
-.stream__model {
+.stream__photo {
   position: absolute;
   z-index: 1;
-  left: 0; right: 0; bottom: 0;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
 }
-.stream__ring {
-  fill: none;
-  stroke: #FFF6F8;
-  stroke-width: 9;
-  filter: drop-shadow(0 0 6px rgba(255, 246, 248, .95)) drop-shadow(0 0 16px rgba(255, 220, 230, .8));
-}
-.stream__hair { fill: #6B3242; }
-.stream__mask {
-  fill: var(--ink);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  transform: scale(.3) rotate(-12deg);
-  transition: opacity .25s ease, transform .6s var(--ease-soft);
-}
-.stream__mask-eye { fill: #9a4b5e; }
-.stream.mask-on .stream__mask { opacity: 1; transform: none; }
+.stream__photo--mask { opacity: 0; transition: opacity .45s ease; }
+.stream.mask-on .stream__photo--mask { opacity: 1; }
 
 .stream__tag {
   position: absolute;
