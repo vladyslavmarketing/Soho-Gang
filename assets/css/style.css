@@ -771,7 +771,7 @@ html.is-loaded .hero:not(.is-written):not(.was-written) .hero__studio { animatio
   padding: .06em .04em .12em 0;
   margin: -.06em 0 -.12em;
   font-size: clamp(3rem, 12vw, 5.6rem); /* fallback without container units */
-  font-size: min(20.5cqi, 5.6rem);
+  font-size: min(13.2cqi, 5.6rem);
   line-height: .93;
 }
 .hero__title .line > span {
@@ -2691,7 +2691,7 @@ html.has-hover body:hover .cursor.is-hidden { opacity: 0; }
 }
 /* phones: a calmer headline lifts the hero CTA onto the first screen (≈ top 750 at 390×844) */
 @media (max-width: 599px) {
-  .hero__title .line { font-size: clamp(2.4rem, 13.2vw, 3.5rem); }   /* «Мягкий старт.» keeps one line from ~340px up */
+  .hero__title .line { font-size: min(13.2cqi, 3.5rem); }   /* «Вебкам-студия» keeps one line */
   .hero__lead { margin-top: 16px; }
   .hero__actions { margin-top: 24px; }
 }
@@ -2730,7 +2730,7 @@ html.has-hover body:hover .cursor.is-hidden { opacity: 0; }
   .hero__copy > .hero__actions { max-width: none; }
   .hero__content > .hero__perks { margin-top: auto; }
   .hero__title { width: max(360px, var(--hero-col)); }
-  .hero__title .line { font-size: clamp(3rem, 5.2vw, 5.4rem); font-size: min(16.5cqi, 5.6rem, 8.6svh); }
+  .hero__title .line { font-size: clamp(2.6rem, 4.4vw, 5.4rem); font-size: min(13.2cqi, 5.6rem, 8.6svh); }
   .hero__actions { margin-top: 22px; }
   .hero__hint { display: block; }
   .hero__content > .hero__perks { max-width: none; width: 100%; }
@@ -2774,7 +2774,7 @@ html.has-hover body:hover .cursor.is-hidden { opacity: 0; }
 /* short desktop screens: keep the hero copy inside the frame */
 @media (min-width: 960px) and (max-height: 800px) {
   .hero__content { padding-top: calc(var(--nav-h) + 14px); padding-bottom: 56px; }
-  .hero__title .line { font-size: min(16.5cqi, 5.6rem, 8.2svh); }
+  .hero__title .line { font-size: min(13.2cqi, 5.6rem, 8.2svh); }
   .hero__lead { margin-top: 18px; }
   .hero__actions { margin-top: 22px; }
 }
