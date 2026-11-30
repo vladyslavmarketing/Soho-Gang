@@ -1651,9 +1651,20 @@ html:not(.js) .float-tg { display: none; }
 }
 
 /* entrance (main.js initAlerts adds .is-waiting below the fold, then .is-in on scroll) */
-.alert.is-waiting { opacity: 0; transform: translateY(26px) scale(.9); }
-.alert.is-waiting.is-in { animation: alert-pop .75s var(--ease-soft) forwards; }
-.alert.is-in .alert__badge::after { animation: alert-ding 1s var(--ease-out) .25s; }
+[data-alert].is-waiting { opacity: 0; transform: translateY(26px) scale(.9); }
+[data-alert].is-waiting.is-in { animation: alert-pop .75s var(--ease-soft) forwards; }
+/* the «ding» ring around the badge — same on every badge that pops in */
+:is(.share-card__icon, .format-card__icon, .gear__icon, .note__pin, .fit-card__no) { position: relative; }
+:is(.share-card__icon, .format-card__icon, .gear__icon, .note__pin, .fit-card__no)::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--fur);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-alert].is-in :is(.alert__badge, .share-card__icon, .format-card__icon, .gear__icon, .note__pin, .fit-card__no)::after { animation: alert-ding 1s var(--ease-out) .25s; }
 @keyframes alert-pop {
   0% { opacity: 0; transform: translateY(26px) scale(.9); }
   55% { opacity: 1; transform: translateY(-4px) scale(1.02); }
@@ -1688,10 +1699,10 @@ html.reduced-motion .fit-card__no { animation: none !important; }
   .feed__list--values .alert { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .alert.is-waiting { opacity: 1; transform: none; }
-  .alert__badge::after { animation: none !important; }
+  [data-alert].is-waiting { opacity: 1; transform: none; }
+  [data-alert] *::after { animation: none !important; }
 }
-html.reduced-motion .alert.is-waiting { opacity: 1; transform: none; }
+html.reduced-motion [data-alert].is-waiting { opacity: 1; transform: none; }
 .gear__copy { min-width: 0; }
 .gear .section-title--sub { font-size: clamp(1.9rem, 7.4vw, 2.2rem); overflow-wrap: break-word; hyphens: auto; }
 @media (min-width: 960px) { .gear .section-title--sub { font-size: clamp(2.2rem, 2.9vw, 2.9rem); } }
