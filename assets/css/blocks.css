@@ -1661,6 +1661,22 @@ html:not(.js) .float-tg { display: none; }
 }
 @keyframes alert-ding { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(1.7); } }
 @keyframes alert-wiggle { 0%, 100% { rotate: 0deg; } 30% { rotate: -12deg; } 60% { rotate: 8deg; } }
+/* the same badge wiggle for every other icon badge on the page */
+@media (hover: hover) and (pointer: fine) {
+  .perk:hover .perk__icon,
+  .share-card:hover .share-card__icon,
+  .format-card:hover .format-card__icon,
+  .gear__list li:hover .gear__icon,
+  .note:hover .note__pin,
+  .fit-card:hover .fit-card__no { animation: alert-wiggle .6s var(--ease-soft); }
+}
+html.reduced-motion .alert__badge,
+html.reduced-motion .perk__icon,
+html.reduced-motion .share-card__icon,
+html.reduced-motion .format-card__icon,
+html.reduced-motion .gear__icon,
+html.reduced-motion .note__pin,
+html.reduced-motion .fit-card__no { animation: none !important; }
 
 @media (min-width: 760px) {
   .feed__list--benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
