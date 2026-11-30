@@ -1688,7 +1688,7 @@ html.reduced-motion .alert.is-waiting { opacity: 1; transform: none; }
 
 /* platforms: name (fallback) or logo, monochrome cream on the ink band */
 .plat { display: inline-flex; align-items: center; height: 32px; }
-.plat__logo { display: block; height: 28px; width: auto; max-width: 180px; filter: brightness(0) invert(.92) sepia(.12); }
+.plat__logo { display: block; height: 28px; width: auto; max-width: 180px; }
 .plat:not(.has-logo) .plat__logo { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .plat.has-logo .plat__name { display: none; }
 /* «Индивидуально» instead of a percent */
