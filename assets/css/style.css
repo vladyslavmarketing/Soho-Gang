@@ -1420,7 +1420,6 @@ html.js:not(.is-loaded) .vf-corner--br { translate: 14px 14px; }
   letter-spacing: -.01em;
   text-align: center;
   color: var(--ink);
-  rotate: -1.5deg;
 }
 
 /* ── photo 1: phone with the application form */
