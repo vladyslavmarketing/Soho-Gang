@@ -1126,67 +1126,9 @@ html:not(.js) .float-tg { display: none; }
 .fit__snap { --snap-w: min(78%, 280px); --r: 3deg; --tape-r: -4deg; }
 .fit__snap .snap__shot { filter: none; }
 .fit__snap .snap__shot::after { background-color: rgba(214, 208, 200, 0); }
-/* polaroid «2026 · где угодно»: pink dusk, sea, a suitcase with a snake band, phone on a tripod */
-.snap--trip { --shot: linear-gradient(180deg, #F6C9D3 0%, #F3D9DD 46%, #E7A9B8 47%, #D98FA2 70%, #C97A8F 100%); }
-.art-sun {
-  left: 56%; top: 16%;
-  width: 26cqw; height: 26cqw;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 36%, #FFF4E8 0, #FBD9C9 60%, #F4B9B5 100%);
-  box-shadow: 0 0 14cqw 4cqw rgba(255, 236, 226, .65);
-}
-.art-sea {
-  left: 0; right: 0; top: 47%;
-  height: 22%;
-  background: repeating-linear-gradient(180deg, rgba(255, 244, 240, .32) 0 .8cqw, rgba(255, 244, 240, 0) .8cqw 4.2cqw);
-}
-.art-case {
-  left: 12%; bottom: 9%;
-  width: 34cqw; height: 40cqw;
-  border-radius: 4cqw;
-  background: linear-gradient(90deg, #E99AAC 0%, #F5BCC9 40%, #D9849A 100%);
-  box-shadow: inset 0 0 0 .8cqw rgba(120, 40, 60, .25), 0 4cqw 6cqw -3cqw rgba(90, 30, 45, .7);
-}
-.art-case::before {   /* handle */
-  content: "";
-  position: absolute;
-  left: 50%; top: -6cqw;
-  width: 13cqw; height: 7cqw;
-  margin-left: -6.5cqw;
-  border: 1.6cqw solid #1E1618;
-  border-bottom: 0;
-  border-radius: 3cqw 3cqw 0 0;
-}
-.art-case__band {
-  position: absolute;
-  left: 0; right: 0; top: 42%;
-  height: 7cqw;
-  background: linear-gradient(180deg, #1E1618 0 1.6cqw, #F4EADB 1.6cqw 5.4cqw, #1E1618 5.4cqw);
-}
-.art-tripod-phone {
-  right: 16%; bottom: 9%;
-  width: 16cqw; height: 50cqw;
-}
-.art-tripod-phone::before {   /* phone */
-  content: "";
-  position: absolute;
-  left: 0; top: 0;
-  width: 16cqw; height: 26cqw;
-  border-radius: 3cqw;
-  background: linear-gradient(160deg, #3a2a30, #1E1618);
-  box-shadow: inset 0 0 0 1cqw #1E1618, inset 0 0 0 2cqw #F7CFD8;
-}
-.art-tripod-phone::after {   /* legs */
-  content: "";
-  position: absolute;
-  left: 50%; top: 26cqw;
-  width: 16cqw; height: 24cqw;
-  margin-left: -8cqw;
-  background:
-    linear-gradient(#1E1618, #1E1618) 50% 0 / 1.2cqw 100% no-repeat,
-    linear-gradient(64deg, transparent 47%, #1E1618 47% 53%, transparent 53%) 0 0 / 50% 100% no-repeat,
-    linear-gradient(-64deg, transparent 47%, #1E1618 47% 53%, transparent 53%) 100% 0 / 50% 100% no-repeat;
-}
+/* polaroid «2026 · где угодно»: a photo of a girl on holiday with a phone */
+.snap--trip { --shot: #E9BCC6; }
+.snap__shot > .snap__img { inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 @media (min-width: 640px) {
   .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(5, auto); }
