@@ -491,9 +491,10 @@ body.menu-open .nav { background: transparent; box-shadow: none; -webkit-backdro
 }
 .logo__studio {
   margin-top: 3px;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: -.02em;
+  white-space: nowrap;
 }
 @media (hover: hover) and (pointer: fine) {
   .logo:hover .logo__ae { scale: 1.08 .94; }
@@ -670,7 +671,7 @@ body.menu-open .nav { background: transparent; box-shadow: none; -webkit-backdro
   top: calc(var(--logo-y) + var(--logo-h) - var(--logo-w) * .035);
   translate: -100% 0;
   padding: .04em .02em .1em .06em;
-  font-size: calc(var(--logo-w) * .2);
+  font-size: calc(var(--logo-w) * .128);
   font-weight: 800;
   line-height: .8;
   letter-spacing: -.045em;
@@ -2499,7 +2500,8 @@ html.js:not(.is-loaded) .vf-corner--br { translate: 14px 14px; }
   display: block;
   margin-top: -.04em;
   padding: .02em .03em .12em .05em;
-  font-size: clamp(2.55rem, 10.9vw, 8rem);
+  font-size: clamp(1.6rem, 6.9vw, 5.1rem);
+  white-space: nowrap;
   font-weight: 800;
   letter-spacing: -.04em;
   line-height: .9;
@@ -2672,7 +2674,7 @@ html.has-hover body:hover .cursor.is-hidden { opacity: 0; }
   nav.footer__col { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 2px; }
   nav.footer__col .footer__h { grid-column: 1 / -1; }
   .footer__ae { font-size: 40vw; }
-  .footer__studio { font-size: 14.5vw; }
+  .footer__studio { font-size: 9.2vw; }
 }
 
 @media (max-width: 959px) {
