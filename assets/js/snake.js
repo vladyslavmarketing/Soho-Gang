@@ -229,7 +229,7 @@
   // HERO formula shared with the CSS (see brief): logo box in canvas px
   function logoBox(W, H) {
     var bw, bh, x, y;
-    if (W >= 960) {   // keep in sync with style.css (.hero, min-width: 960px); H = the first screen, not the whole hero
+    if (W >= 960) {   // keep in sync with style.css (.hero, min-width: 960px); H = --hero-h (first screen, capped at 62.5% of the width)
       bw = Math.min(0.5 * W, ASPECT * 0.5 * H); bh = bw / ASPECT;
       x = W - Math.max(48, 0.05 * W) - bw; y = 0.4 * H - bh / 2;
     } else {
@@ -1310,7 +1310,7 @@
         return;
       }
       if (furWaitTimer) { clearTimeout(furWaitTimer); furWaitTimer = 0; }
-      var m = measure(), hb = m.hero, nb = logoBox(hb.w, Math.min(hb.h, h));   // a hero taller than the screen (perks below) keeps the logo on screen 1
+      var m = measure(), hb = m.hero, nb = logoBox(hb.w, Math.min(hb.h, h, Math.max(640, 0.625 * (window.innerWidth || hb.w))));   // a hero taller than the screen (perks below) keeps the logo on screen 1
       nb.x += hb.x; nb.y += hb.y;
       var hc = sized && w === W && d === dprRaw && h <= Hmax && Hmax - h < 140 ? Hmax : h;
       if (anchored) {   // a slab of SLAB_SCREENS screens, moved rarely (only when the screen nears its edge)

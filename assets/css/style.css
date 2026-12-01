@@ -2697,14 +2697,16 @@ html.has-hover body:hover .cursor.is-hidden { opacity: 0; }
   /* desktop logo box (= snake.js logoBox): bw = min(.5W, 1.85*.5H); right edge W - max(48, .05W); centre .4H.
      H is the first screen: the hero may grow taller (perks row) without moving the logo. */
   .hero {
-    --logo-w: min(50vw, 92.5svh);
+    /* first screen, but never taller than ~16:10 of the width: tall windows don't get an empty hero */
+    --hero-h: min(100vh, max(640px, 62.5vw));
+    min-height: var(--hero-h);
+    --logo-w: min(50vw, var(--hero-h) * .925);
     --logo-x: calc(100vw - max(48px, 5vw) - var(--logo-w));
-    --logo-y: calc(40svh - var(--logo-h) / 2);
+    --logo-y: calc(var(--hero-h) * .4 - var(--logo-h) / 2);
     --hero-col: calc(var(--logo-x) - max(var(--gutter), (100vw - var(--container)) / 2 + var(--gutter)) - clamp(24px, 3vw, 48px));
   }
   .hero__content {
-    min-height: 100vh;
-    min-height: 100svh;
+    min-height: var(--hero-h);
     justify-content: flex-end;
     padding-top: calc(var(--nav-h) + 14px);
     padding-bottom: clamp(24px, 3.4svh, 40px);
@@ -2713,7 +2715,7 @@ html.has-hover body:hover .cursor.is-hidden { opacity: 0; }
   /* the copy sits level with the snake: a box symmetric about the logo centre (40svh), text centred in it */
   .hero__content { justify-content: flex-start; }
   .hero__content > .hero__copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; flex: 0 0 auto; max-width: none;
-    min-height: calc(80svh - 2 * (var(--nav-h) + 14px)); }
+    min-height: calc(var(--hero-h) * .8 - 2 * (var(--nav-h) + 14px)); }
   .hero__copy > * { position: relative; z-index: 5; max-width: max(360px, var(--hero-col)); }
   .hero__copy > .hero__actions { max-width: none; }
   .hero__content > .hero__perks { margin-top: auto; }
@@ -2757,6 +2759,10 @@ html.has-hover body:hover .cursor.is-hidden { opacity: 0; }
   .footer__inner { grid-template-columns: minmax(0, 1fr) auto; }
   .footer__cols { grid-template-columns: 1fr 1fr; }
   .footer__cols .footer__col:last-child { grid-column: 1 / -1; }
+}
+
+@supports (height: 100svh) {
+  @media (min-width: 960px) { .hero { --hero-h: min(100svh, max(640px, 62.5vw)); } }
 }
 
 /* short desktop screens: keep the hero copy inside the frame */
