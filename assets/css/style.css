@@ -2552,6 +2552,9 @@ nav.footer__col { gap: 0; }
   transition: transform .45s var(--ease-out);
 }
 .footer__col a:not(.btn):hover::after { transform: scaleX(1); }
+/* documents: privacy / cookies / consent */
+.footer__col .footer__legal { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 4px; font-size: 14px; }
+.check a { color: inherit; text-underline-offset: 3px; }
 .footer__bottom {
   order: 3;
   display: flex;
