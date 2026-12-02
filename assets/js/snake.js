@@ -1044,15 +1044,16 @@
       // (B) descent waypoints: {x, y, a (heading), t (tangent scale), col (on the right column)}
       // The right lane. In a page margin wide enough for the body, its wiggle and the (wider) head, the lane sits
       // between the text column and the viewport edge: the body never covers copy, the head is never clipped.
-      // Otherwise (phones, tablets, ~1024px) it runs in the gutter mostly off-screen: only a sliver of fur shows
-      // beside the copy (cream text over pink fur would fail contrast), wiggling outward only.
+      // Otherwise (phones, tablets, ~1024px) it runs along the right edge, fully on screen (see below).
       var contR = m.contR || W - 16, margin = W - contR, laneRoom = margin - 8 - r - rh, gutter = laneRoom < 8, xr, colAmp;
       if (!gutter) {
         colAmp = Math.min(0.42 * bw, laneRoom / 2);
         xr = clamp(contR + margin / 2, contR + 4 + r + colAmp, W - 4 - rh - colAmp);
       } else {
-        colAmp = 0.12 * bw;
-        xr = contR + 2 + r;
+        // No room beside the copy (phones, tablets): the lane hugs the right edge from the inside, so the whole
+        // body and the wider head stay on screen. The wiggle is outward only and stops short of the edge.
+        colAmp = 0.1 * bw;
+        xr = W - 3 - rh - colAmp;
       }
       var logoMinX = 1e9, logoMaxY = -1e9;
       for (i = 0; i < pN; i++) { if (pX[i] < logoMinX) logoMinX = pX[i]; if (pY[i] > logoMaxY) logoMaxY = pY[i]; }
