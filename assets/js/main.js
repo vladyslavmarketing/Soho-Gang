@@ -873,7 +873,7 @@
 
     /* the plush snake: the same engine as the travelling one, laid on this route. The flat SVG snake stays
        underneath as the fallback and is hidden once the engine is mounted. */
-    var plush = null, PLUSH_X = 16, PLUSH_Y = 150;
+    var plush = null, PLUSH_X = 16, PLUSH_Y = 0;   // the canvas starts at the route: nothing is drawn over the section head
     function mountPlush(sw) {
       var engine = win.SohoSnake;
       if (plush || !engine || !engine.mount) return;

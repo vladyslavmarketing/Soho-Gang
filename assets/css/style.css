@@ -1265,11 +1265,14 @@ html.js:not(.is-loaded) .vf-corner--br { translate: 14px 14px; }
 .path__plush {
   position: absolute;
   left: -16px;
-  top: -150px;
+  top: 0;
   z-index: 1;
   width: calc(100% + 32px);
-  height: calc(100% + 300px);
+  height: calc(100% + 150px);
   pointer-events: none;
+  /* the tail fades in at the top of the route instead of running up over the section head */
+  -webkit-mask: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 56px);
+  mask: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, #000 56px);
 }
 .has-plush .path__shade,
 .has-plush .path__line,
