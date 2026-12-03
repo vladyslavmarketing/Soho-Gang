@@ -200,7 +200,7 @@
     day.setAttribute('aria-hidden', 'true');
     log.appendChild(day);
     if (statusEl) statusEl.textContent = IDLE_STATUS;
-    managerMsg([para('Привет! Здесь ответы на' + NBSP + 'частые вопросы' + NBSP + '— выбирай внизу. Живой менеджер ответит в' + NBSP + 'Telegram: @ae_studio_cam')], false);
+    managerMsg([para('Привет! Здесь ответы на' + NBSP + 'частые вопросы' + NBSP + '— выбирай внизу. Живой менеджер ответит в' + NBSP + 'Telegram: @' + (window.AE_TG || 'ae_studio_cam'))], false);
     var first = items[0];
     userMsg(first.q, false);
     first.bubble = managerMsg(answerNodes(first), false);

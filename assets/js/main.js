@@ -1577,7 +1577,7 @@
       }, function () {
         setSending(false);
         if (formErr) formErr.textContent = 'Не получилось отправить. Проверь интернет и' + NBSP + 'нажми «Написать нам» ещё раз' + NBSP +
-          '— или напиши нам в' + NBSP + 'Telegram: @ae_studio_cam';
+          '— или напиши нам в' + NBSP + 'Telegram: @' + (window.AE_TG || 'ae_studio_cam');
       });
     });
 
