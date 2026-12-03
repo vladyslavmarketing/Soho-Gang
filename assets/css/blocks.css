@@ -1393,7 +1393,8 @@ html:not(.js) .float-tg { display: none; }
   border-radius: 6px 6px 0 0;
   background: var(--band);
 }
-.note__pin { width: 48px; height: 48px; }
+.note { text-align: center; }
+.note__pin { display: grid; margin-inline: auto; width: 48px; height: 48px; }   /* centred like the format cards */
 .note__title {
   margin-top: 16px;
   font-size: clamp(20px, 1.7vw, 23px);
