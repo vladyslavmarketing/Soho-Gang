@@ -1419,12 +1419,24 @@ html:not(.js) .float-tg { display: none; }
   background: var(--paper);
   box-shadow: inset 0 0 0 1px rgba(30, 22, 24, .08);
 }
+/* the same plush number bead as the «Кому подойдёт» cards */
 .pledge__no {
+  display: grid;
+  place-items: center;
+  width: 38px; height: 38px;
+  border-radius: 50%;
   font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .14em;
-  color: var(--ink-2);
+  font-weight: 700;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 247, 249, .8) 0, rgba(253, 228, 234, .5) 42%, rgba(230, 163, 179, .4) 100%),
+    url("../img/fur-small.jpg") center / 180px auto,
+    var(--fur);
+  box-shadow:
+    inset 0 -4px 7px rgba(150, 60, 85, .22),
+    inset 0 2px 4px rgba(255, 255, 255, .45),
+    0 0 0 2px var(--cream), 0 0 0 3.5px var(--fur);
 }
 .pledge__title {
   margin: 10px 0 8px;
