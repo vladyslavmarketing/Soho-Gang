@@ -1174,6 +1174,12 @@ html.js:not(.is-loaded) .vf-corner--br { translate: 14px 14px; }
   box-shadow: inset 0 -2px 3px rgba(0, 0, 0, .25);
   clip-path: inset(0 calc(100% - var(--p, 0) * 100%) 0 0 round 999px);
 }
+/* a small ring (phones): the coiled snake leaves a narrow window, the label must fit inside it */
+@container (max-width: 340px) {
+  .gauge__readout { gap: 8px; }
+  .gauge__label { height: 22px; padding: 0 9px 0 7px; gap: 6px; font-size: 9px; letter-spacing: .06em; }
+  .gauge__label::before { width: 8px; height: 8px; }
+}
 .gauge__sub {
   font-size: 15px;
   color: var(--cream-70);
@@ -1259,8 +1265,8 @@ html.js:not(.is-loaded) .vf-corner--br { translate: 14px 14px; }
 .path__line,
 .path__sheen { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .path__shade { stroke: rgba(120, 40, 60, .2); stroke-width: 26; transform: translate(2px, 6px); }
-.path__line { stroke: var(--fur); stroke-width: 22; }   /* phones: a plush body, not a thin worm (main.js reads this width) */
-.path__sheen { stroke: rgba(255, 238, 242, .5); stroke-width: 4; transform: translate(-2px, -2.5px); }
+.path__line { stroke: url(#path-fur) var(--fur); stroke-width: 22; }   /* phones: a plush body, not a thin worm (main.js reads this width) */
+.path__sheen { stroke: rgba(255, 238, 242, .22); stroke-width: 4; transform: translate(-2px, -2.5px); }
 .path__scales {
   fill: none;
   stroke: var(--cream);
@@ -1268,6 +1274,13 @@ html.js:not(.is-loaded) .vf-corner--br { translate: 14px 14px; }
   stroke-linecap: butt;
 }
 /* phones: the head stays clearly wider than the 22px body (≈1.7×), tongue pushed out to the new tip */
+/* the head is the plush render the travelling snake wears (assets/img/snake); the flat one stays as a
+   fallback for a browser that cannot draw the image */
+.path__head:has(.path__head-img) .path__head-shape,
+.path__head:has(.path__head-img) .path__eye,
+.path__head:has(.path__head-img) .path__eye-glint { display: none; }
+.path__head:has(.path__head-img) .path__tongue { translate: 20px 0; }
+.path__head-img { scale: 1.3; }   /* a head clearly wider than the body, as on the travelling snake */
 @media (max-width: 959px) {
   .path__head-shape, .path__eye, .path__eye-glint { scale: 1.45; }
   .path__tongue { translate: 13px 0; }
