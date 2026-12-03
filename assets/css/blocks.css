@@ -368,7 +368,7 @@
 .chat__chips:focus-within { scroll-snap-type: none; }   /* snapping must not pull a focused chip back under the mask */
 @media (max-width: 639px) {   /* a chip is never wider than the strip: the longest questions wrap to two lines */
   .chat__chips { align-items: center; }
-  .qchip { max-width: calc(100vw - 72px); white-space: normal; text-align: left; }
+  .chat__chips .qchip { max-width: calc(100vw - 72px); white-space: normal; text-align: left; padding-block: 7px; border-radius: 24px; }   /* the selector outranks the base .qchip below, which sets nowrap */
 }
 .qchip {
   position: relative;
@@ -1352,6 +1352,7 @@ html:not(.js) .float-tg { display: none; }
   background: #FBF6EE;
   box-shadow: 0 0 0 1px rgba(30, 22, 24, .07), 0 24px 40px -30px rgba(90, 30, 45, .6);
 }
+.format-card__icon { display: grid; margin-inline: auto; }   /* the badge sits on the card's centre line */
 .format-card--pink { background: #F9DDE4; --badge-gap: #F9DDE4; }
 .format-card--ink { background: var(--ink); color: var(--cream); --badge-gap: var(--ink); }
 .format-card--ink .format-card__text { color: var(--cream-70); }
@@ -1564,6 +1565,9 @@ html:not(.js) .float-tg { display: none; }
 @media (max-width: 959px) {
   .perk__text { grid-column: 1 / -1; margin-top: 10px; }
   .perk__title { align-self: center; padding-top: 0; }
+  /* a title of one, two or three lines: the head row is equally tall in every cell, so the texts line up */
+  .perk { grid-template-rows: minmax(50px, auto); }
+  .perk .perk__icon { grid-row: auto; align-self: center; }
 }
 @media (max-width: 399px) {
   .hero__eyebrow { letter-spacing: .08em; font-size: 11px; }

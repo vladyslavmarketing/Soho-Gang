@@ -871,6 +871,21 @@
       try { if (getComputedStyle(s).zIndex === 'auto') s.style.zIndex = '2'; } catch (e) { /* ignore */ }
     });
 
+    /* the plush snake: the same engine as the travelling one, laid on this route. The flat SVG snake stays
+       underneath as the fallback and is hidden once the engine is mounted. */
+    var plush = null, PLUSH_X = 16, PLUSH_Y = 150;
+    function mountPlush(sw) {
+      var engine = win.SohoSnake;
+      if (plush || !engine || !engine.mount) return;
+      var cv = doc.createElement('canvas');
+      cv.className = 'path__plush';
+      cv.setAttribute('aria-hidden', 'true');
+      track.insertBefore(cv, svg.nextSibling);
+      try { plush = engine.mount(cv, { mode: 'track', radius: sw * 0.5, bodyWidths: 22, pointerTarget: cv }); } catch (e) { plush = null; }
+      if (!plush || !plush.setTrack || plush.setTrack === plush.destroy) { if (cv.parentNode) cv.parentNode.removeChild(cv); plush = null; return; }
+      track.classList.add('has-plush');
+    }
+
     var ANCHOR = 0.62;            // the head follows this line of the viewport
     var headScale = 1;
     var T = 0;                    // total path length
@@ -1003,6 +1018,10 @@
       }
       /* head: ~1.35× the body width (the head shape is 32 units tall) */
       headScale = clamp((sw * 1.36) / 32, 0.66, 1.1);
+      mountPlush(sw);
+      if (plush) {
+        plush.setTrack(lutX.map(function (v) { return v + PLUSH_X; }), lutY.map(function (v) { return v + PLUSH_Y; }));
+      }
 
       ready = true;
       measureTop();
@@ -1033,6 +1052,7 @@
 
     function render() {
       if (!ready) return;
+      if (plush) plush.setProgress(cur);
       var off = (T - cur).toFixed(2);
       line.style.strokeDashoffset = off;
       if (shade) shade.style.strokeDashoffset = off;

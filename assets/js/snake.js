@@ -5,6 +5,8 @@
  *   window.SohoSnake.mount(canvas, opts) -> controller
  *     opts.mode           'logo'    (hero: writes "ae", looks at / chases the pointer)
  *                         'wander'  (footer: free crawl)
+ *                         'track'   (a canvas over a section: the body lies on a polyline the page gives with
+ *                                    setTrack(), the head at the arc length given with setProgress())
  *                         'journey' (page layer: writes "ae" in the hero, then travels down the page with the
  *                                    scroll and coils around opts.end; see "Journey" below)
  *     opts.pointerTarget  element that receives pointer events and the --logo-x/-y/-w/-h CSS vars
@@ -16,7 +18,9 @@
  *     opts.reducedMotion  boolean (default: matchMedia('(prefers-reduced-motion: reduce)'))
  *     opts.ignoreSelector pointerdown on these never starts a chase
  *     opts.atlas          false = procedural fur sprites only (default: the Blender atlases, see below)
- *   controller = { replay(), chase(x, y), pause(), resume(), destroy(), getLogoBox() }
+ *     opts.radius         'track': body radius in CSS px;  opts.bodyWidths  'track': body length in body widths
+ *   controller = { replay(), chase(x, y), pause(), resume(), destroy(), getLogoBox(), setTrack(xs, ys), setProgress(s) }
+ *     setTrack(xs, ys)  'track': the polyline in CSS px relative to the canvas;  setProgress(s): head at arc length s
  *     chase(x, y)   x/y in CSS px relative to the canvas' top-left corner
  *     getLogoBox()  {x, y, w, h} in CSS px relative to pointerTarget (same numbers as the CSS vars)
  *   canvas events (bubbling CustomEvents): 'snake:written', 'snake:chase',
@@ -92,7 +96,7 @@
   var DEFAULT_IGNORE = 'a,button,input,label,select,textarea,[data-no-chase]';
   var JOURNEY_IGNORE = 'a,button,input,label,select,textarea,summary,[role=button],[data-no-chase],[data-nav],[data-menu]';
   var OP_FLOOR = 1, OP_OCCL = 2, OP_BODY = 3, OP_CAP = 4, OP_HEAD = 5, OP_HEADSH = 6;
-  var ST_BOOT = 0, ST_ROUTE = 1, ST_REST = 2, ST_CHASE = 3, ST_WANDER = 4, ST_STATIC = 5, ST_JOURNEY = 6;
+  var ST_BOOT = 0, ST_ROUTE = 1, ST_REST = 2, ST_CHASE = 3, ST_WANDER = 4, ST_STATIC = 5, ST_JOURNEY = 6, ST_TRACK = 7;
   var Z_DESC = 3;             // layer tag of the journey descent (over every part of the logo)
   var REST_LOGO = 1, REST_END = 2;
   var S0_REST = 24;           // scroll (px) up to which the snake stays in the logo
@@ -809,16 +813,18 @@
 
   function mount(canvas, opts) {
     opts = opts || {};
-    var api = { replay: noop, chase: noop, pause: noop, resume: noop, destroy: noop, getLogoBox: function () { return { x: 0, y: 0, w: 0, h: 0 }; }, stats: { ms: 0, max: 0, frames: 0 } };
+    var api = { replay: noop, chase: noop, pause: noop, resume: noop, destroy: noop, setTrack: noop, setProgress: noop, getLogoBox: function () { return { x: 0, y: 0, w: 0, h: 0 }; }, stats: { ms: 0, max: 0, frames: 0 } };
     if (!canvas || !canvas.getContext) return api;
     var ctx = canvas.getContext('2d');
     if (!ctx) return api;
 
     var jm = opts.mode === 'journey';     // journey: document-space world on a fixed canvas
-    var mode = opts.mode === 'wander' ? 'wander' : 'logo';   // journey shares every 'logo' behaviour
+    var tk = opts.mode === 'track';       // track: the page owns the path and the head position; no free motion
+    var mode = opts.mode === 'wander' || tk ? 'wander' : 'logo';   // journey shares every 'logo' behaviour
     var heroEl = jm ? (opts.hero || opts.pointerTarget || canvas.parentElement) : null;
     var target = opts.pointerTarget || heroEl || canvas.parentElement || canvas;
     var reduced = typeof opts.reducedMotion === 'boolean' ? opts.reducedMotion : prefersReduced();
+    if (tk) reduced = false;   // it never moves on its own: the page decides where the head is
     // Touch screens scroll on the compositor while JS draws a frame later: a fixed canvas lags and the snake
     // jitters against the page (iOS). 'Anchored': the canvas is a page-space slab ~1.8 screens tall that scrolls
     // natively with the content; it is re-placed (and fully redrawn in the same frame) only near its edges.
@@ -870,6 +876,8 @@
     var uJ = 0, vJ = 0, vTs = 0, uTprev = -1, restAt = 0, atLogo = false, atEnd = false, routeEndU = -1, gaugeC = null, coil = null;
     var cullY0 = -1e9, cullY1 = 1e9, gridOY = 0, staticRaf = 0, tap = null, chaseIdle = CHASE_IDLE;
     var jTmp = [0, 0, 0, 0];
+    // track: the polyline (css px, canvas space), its cumulative length, the head's arc position
+    var tkX = null, tkY = null, tkC = null, tkN = 0, tkS = 0, tkDirty = false;
     // scroll offset read in the scroll event (never inside the frame, after other rAF callbacks wrote styles)
     var scrollCache = 0;
     // dirty box (canvas device px) of everything drawn last frame: clear only that; null = unknown -> full clear
@@ -1497,6 +1505,7 @@
       else {
         var vb = logoBox(window.innerWidth || W, window.innerHeight || H);
         r = clamp(THICK * 0.5 * vb.h * 0.7, 7, Math.max(7, H * 0.1));
+        if (tk && opts.radius > 0) r = opts.radius;
       }
       rh = r * HEAD;
       dpr = devScale(dprRaw, window.innerWidth || W, r);
@@ -1505,7 +1514,7 @@
       rDev = r * dpr;
       needBank();
       if (mode === 'logo') buildLogoGeometry();
-      else Lbody = clamp(22 * 2 * r, 260, 1.3 * W + H);
+      else Lbody = tk ? (opts.bodyWidths || 22) * 2 * r : clamp(22 * 2 * r, 260, 1.3 * W + H);
       buildBodyTables();
       if (mode === 'logo') placeSeams();
       buildRouteBuffers();
@@ -1534,6 +1543,8 @@
           } else if (state === ST_REST) { snapRest(); }
           else if (state === ST_CHASE) { chaseX = fx(chaseX); chaseY = fy(chaseY); speed *= sc; }
         }
+      } else if (tk) {
+        state = ST_TRACK; tkDirty = true;
       } else {
         if (!wasSized || state === ST_BOOT) startWander();
         else {
@@ -1751,6 +1762,29 @@
       var w = 2 * r, mx = Math.min(W * 0.45, 1.6 * w + rh), my = Math.min(H * 0.45, 1.3 * w + rh * 0.5);
       o[0] = W * 0.5 + (W * 0.5 - mx) * Math.sin(clock * 0.19 + 0.4);
       o[1] = H * 0.5 + (H * 0.5 - my) * Math.sin(clock * 0.31 + 1.7);
+    }
+
+    /* ---------------- track: the body is the polyline segment [s - L, s] ---------------- */
+    function trackAt(s, o) {
+      var lo = 0, hi = tkN - 1;
+      while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (tkC[mid] <= s) lo = mid; else hi = mid; }
+      var d = tkC[hi] - tkC[lo], t = d > 0 ? clamp((s - tkC[lo]) / d, 0, 1) : 0;
+      o[0] = tkX[lo] + (tkX[hi] - tkX[lo]) * t; o[1] = tkY[lo] + (tkY[hi] - tkY[lo]) * t; o[3] = lo;
+      return o;
+    }
+    function fillTrack() {
+      trail.reset();
+      if (tkN < 2) return;
+      var s1 = clamp(tkS, 0, tkC[tkN - 1]), s0 = s1 - Lbody - 4 * r, o, i;
+      if (s0 < 0) {   // near the start: a straight run-up behind the first point keeps the body whole
+        var dx = tkX[1] - tkX[0], dy = tkY[1] - tkY[0], dl = Math.hypot(dx, dy) || 1;
+        for (var s = s0; s < 0; s += 3) trail.push(tkX[0] + dx / dl * s, tkY[0] + dy / dl * s, Z_FREE);
+        s0 = 0;
+      }
+      o = trackAt(s0, jTmp); i = o[3] + 1;
+      trail.push(o[0], o[1], Z_FREE);
+      for (; i < tkN && tkC[i] < s1; i++) if (tkC[i] > s0) trail.push(tkX[i], tkY[i], Z_FREE);
+      o = trackAt(s1, jTmp); trail.push(o[0], o[1], Z_FREE);
     }
 
     /* ---------------- pose sampling ---------------- */
@@ -2342,6 +2376,11 @@
           }
           fillTrailJ(uJ);
         }
+        if (state === ST_TRACK) {   // drawn only when the head moved or the tongue is out
+          if (!tkDirty && !forceDraw && tongueT < 0) { goIdle(); return; }
+          if (tkDirty) { fillTrack(); tkDirty = false; }
+          if (trail.n < 2) { goIdle(); return; }
+        }
         renderMoving(); forceDraw = false;
         drawnKey = tongueT >= 0 || lookMoving ? '' : key;
       }
@@ -2361,6 +2400,7 @@
       if (state === ST_CHASE) { updatePointer(); chaseX = ptr.x; chaseY = ptr.y; lastChaseMove = clock; }
     }
     function onDown(e) {
+      if (tk) return;
       setPtr(e);
       var el = e.target;
       if (el && el.closest && el.closest(ignoreSel)) return;
@@ -2468,10 +2508,24 @@
 
     /* ---------------- public API ---------------- */
     api.getLogoBox = getLogoBox;
+    api.setTrack = function (xs, ys) {
+      if (!tk || destroyed || !xs || xs.length < 2) return;
+      tkN = xs.length; tkX = new Float64Array(tkN); tkY = new Float64Array(tkN); tkC = new Float64Array(tkN);
+      for (var i = 0; i < tkN; i++) {
+        tkX[i] = xs[i]; tkY[i] = ys[i];
+        tkC[i] = i ? tkC[i - 1] + Math.hypot(tkX[i] - tkX[i - 1], tkY[i] - tkY[i - 1]) : 0;
+      }
+      tkDirty = true; kick();
+    };
+    api.setProgress = function (s) {
+      if (!tk || destroyed || !(s === s) || s === tkS) return;
+      tkS = s; tkDirty = true; kick();
+    };
     api.replay = function () {
       if (destroyed || !sized) return;
       if (reduced) { renderStatic(); return; }
       if (jm) { if (state === ST_REST) leaveRestJ(); setEnd(false); }
+      if (tk) { tkDirty = true; kick(); return; }
       if (mode === 'logo') startWriting(); else startWander();
       kick();
     };

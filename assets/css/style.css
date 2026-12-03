@@ -1261,6 +1261,22 @@ html.js:not(.is-loaded) .vf-corner--br { translate: 14px 14px; }
   stroke-linecap: round;
   stroke-dasharray: 7 8;
 }
+/* the plush engine's canvas (main.js mounts it over the route); with it the flat snake is not drawn */
+.path__plush {
+  position: absolute;
+  left: -16px;
+  top: -150px;
+  z-index: 1;
+  width: calc(100% + 32px);
+  height: calc(100% + 300px);
+  pointer-events: none;
+}
+.has-plush .path__shade,
+.has-plush .path__line,
+.has-plush .path__sheen,
+.has-plush .path__scales,
+.has-plush .path__scales-ink,
+.has-plush .path__head { display: none; }
 .path__shade,
 .path__line,
 .path__sheen { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -1391,11 +1407,14 @@ html.js:not(.is-loaded) .vf-corner--br { translate: 14px 14px; }
   width: 92px; height: 26px;
   margin-left: -46px;
   rotate: var(--tape-r);
+  /* opaque bands with half-pixel blends between them: see-through tape let the photo edge show through the
+     stripes, and hard stops on a rotated box came out as stair-steps */
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 60%),
-    repeating-linear-gradient(90deg, rgba(215, 137, 154, .86) 0 12px, rgba(30, 22, 24, .82) 12px 14px, rgba(244, 234, 219, .9) 14px 20px, rgba(30, 22, 24, .82) 20px 22px);
+    linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 60%),
+    repeating-linear-gradient(90deg, #DB93A3 0 11.75px, #2A1F22 12.25px 13.75px, #F4EADB 14.25px 19.75px, #2A1F22 20.25px 21.75px, #DB93A3 22.25px 23px);
   clip-path: polygon(0 0, 100% 0, 97% 16%, 100% 33%, 97% 50%, 100% 67%, 97% 84%, 100% 100%, 0 100%, 3% 84%, 0 67%, 3% 50%, 0 33%, 3% 16%);
-  box-shadow: 0 1px 2px rgba(90, 30, 45, .2);
+  outline: 1px solid transparent;   /* smooths the rotated edges */
+  backface-visibility: hidden;
 }
 .snap__shot {
   position: relative;
@@ -2598,7 +2617,7 @@ nav.footer__col { gap: 0; }
 .footer__bottom a::after { content: "↑"; margin-left: 8px; font-family: var(--font-body); }
 .footer__bottom a:hover { background: var(--cream); color: var(--ink); }
 .footer__bottom :focus-visible { outline-color: var(--cream); box-shadow: 0 0 0 3px var(--ink); }
-@media (max-width: 359px) {   /* one row instead of a 120px blob */
+@media (max-width: 479px) {   /* phones: one row instead of a 120px blob */
   .footer__bottom { flex-wrap: nowrap; gap: 8px; padding: 8px 8px 8px 16px; font-size: 10px; letter-spacing: .08em; }
   .footer__bottom a { padding: 0 12px; }
   .footer__bottom .badge-18 { flex: none; width: 34px; height: 34px; font-size: 11px; }
