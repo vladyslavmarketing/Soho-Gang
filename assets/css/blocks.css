@@ -1352,7 +1352,8 @@ html:not(.js) .float-tg { display: none; }
   background: #FBF6EE;
   box-shadow: 0 0 0 1px rgba(30, 22, 24, .07), 0 24px 40px -30px rgba(90, 30, 45, .6);
 }
-.format-card__icon { display: grid; margin-inline: auto; }   /* the badge sits on the card's centre line */
+.format-card { text-align: center; }
+.format-card__icon { display: grid; margin-inline: auto; }   /* badge, title and text share the card centre line */
 .format-card--pink { background: #F9DDE4; --badge-gap: #F9DDE4; }
 .format-card--ink { background: var(--ink); color: var(--cream); --badge-gap: var(--ink); }
 .format-card--ink .format-card__text { color: var(--cream-70); }
