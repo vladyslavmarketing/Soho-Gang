@@ -473,7 +473,7 @@ body.menu-open .nav { background: transparent; box-shadow: none; -webkit-backdro
 /* Logo lockup: big "ae", "studio" right-aligned underneath (like the wordmark) */
 .logo {
   display: inline-grid;
-  justify-items: end;
+  justify-items: center;
   margin-right: auto;
   padding: 6px 4px;
   color: var(--ink);
@@ -485,7 +485,7 @@ body.menu-open .nav { background: transparent; box-shadow: none; -webkit-backdro
   font-size: 34px;
   font-weight: 900;
   letter-spacing: -.07em;
-  padding-right: .06em;
+  padding-right: .07em;
   transition: scale .45s var(--ease-soft);
   transform-origin: 70% 80%;
 }
