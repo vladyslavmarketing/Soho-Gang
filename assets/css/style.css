@@ -2512,7 +2512,7 @@ html.js:not(.is-loaded) .vf-corner--br { translate: 14px 14px; }
 }
 .footer__ae {
   display: block;
-  padding: 0 .02em .02em .04em;
+  padding: 0 .08em .02em .04em;
   font-size: clamp(7rem, 30vw, 22rem);
   font-weight: 900;
   letter-spacing: -.07em;
