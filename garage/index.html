@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ночной гараж 3D</title>
+<meta name="claude:search" content="Интерактивная 3D-сцена в браузере: стилизованный гоночный спорткар в тёмном бетонном подземном гараже с красными задними фонарями, отражающим полом и свечением. Камера медленно облетает машину, её можно крутить мышью или пальцем, менять цвет кузова, включать фары и рамку 9:16 для записи рилса. Похоже на рендер машины из Blender, но сделано на Three.js.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тихо, кинематографично, ночь — как рилс с рендером машины.
+   IDEA: подземный бетонный гараж, где машина — единственный источник цвета.
+   PICTURE: вся страница — 3D-сцена; интерфейс тонкой полоской снизу.
+   COLOUR and TYPE: чёрный бетон, холодный белый LED, красный стоп-сигнал; Oswald + Inter.
+   LAYOUT: холст на весь экран, название слева сверху, управление снизу, на телефоне в две строки. */
+:root{color-scheme:dark;--bg:#060607;--ink:#ecebe8;--dim:#9a9894;--red:#ff2a2a;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;left:max(4vw,16px);top:max(3vh,16px);pointer-events:none}
+.top h1{margin:0;font:600 clamp(28px,4vw,44px)/1.05 Oswald,Impact,sans-serif;letter-spacing:.01em}
+.top p{margin:6px 0 0;color:var(--dim);font-size:14px}
+.bar{position:fixed;left:50%;bottom:max(3vh,14px);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:10px 14px;align-items:center;
+  padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(10,10,12,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);width:max-content;max-width:calc(100vw - 24px)}
+.sw{display:flex;gap:8px}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0;position:relative}
+.sw button::after{content:"";position:absolute;inset:-8px}
+.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.sep{width:1px;height:26px;background:var(--line)}
+.tg{font:500 14px Inter,sans-serif;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 14px;cursor:pointer}
+.tg[aria-pressed=true]{background:#ecebe8;color:#0b0b0c;border-color:#ecebe8}
+.tg:hover{border-color:rgba(255,255,255,.4)}
+button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.hint{position:fixed;right:max(4vw,16px);top:max(3vh,16px);color:var(--dim);font-size:13px;text-align:right;pointer-events:none}
+#frame{position:fixed;inset:0;margin:auto;height:100%;aspect-ratio:9/16;max-width:100%;box-shadow:0 0 0 100vmax rgba(0,0,0,.72);pointer-events:none;display:none;outline:1px solid rgba(255,255,255,.35)}
+body.reel #frame{display:block}
+body.clean .top,body.clean .hint,body.clean .bar{display:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font:500 15px Inter,sans-serif;color:var(--dim);transition:opacity .8s}
+#load.done{opacity:0;pointer-events:none}
+#show{position:fixed;right:14px;bottom:14px;display:none;opacity:.25}
+body.clean #show{display:block}
+#show:hover{opacity:1}
+@media(max-width:600px){.hint{display:none}.sep{display:none}.bar{gap:8px 10px;padding:10px}.tg{padding:0 11px;font-size:13px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D-сцена: спорткар в ночном гараже"></canvas>
+<div id="frame"></div>
+<div class="top"><h1>Ночной гараж</h1><p>Low-poly спорткар · Three.js</p></div>
+<div class="hint">Тяните — вращать<br>Колесо / щипок — зум<br>H — скрыть интерфейс</div>
+<div class="bar" role="toolbar" aria-label="Управление сценой">
+  <div class="sw" id="sw"></div>
+  <span class="sep"></span>
+  <button class="tg" id="bLights" aria-pressed="false">Фары</button>
+  <button class="tg" id="bOrbit" aria-pressed="true">Облёт</button>
+  <button class="tg" id="bReel" aria-pressed="false">Кадр 9:16</button>
+  <button class="tg" id="bClean">Скрыть UI</button>
+</div>
+<button class="tg" id="show">Показать UI</button>
+<div id="load">Заводим двигатель…</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+import {RectAreaLightUniformsLib} from 'three/addons/lights/RectAreaLightUniformsLib.js';
+
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+RectAreaLightUniformsLib.init();
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050506);
+scene.fog = new THREE.FogExp2(0x050506, 0.055);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 80);
+camera.position.set(6, 1.4, 4);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(0, 0.5, 0);
+controls.enableDamping = true;
+controls.minDistance = 3.2; controls.maxDistance = 12;
+controls.maxPolarAngle = Math.PI/2 - 0.04;
+controls.enablePan = false;
+
+/* ---------- процедурные текстуры бетона ---------- */
+function concrete(size, base, joints, seed){
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0,0,size,size);
+  let s = seed; const rnd = () => (s = (s*16807) % 2147483647) / 2147483647;
+  for(let i=0;i<70;i++){
+    const x=rnd()*size,y=rnd()*size,r=20+rnd()*size*.22;
+    const gr=g.createRadialGradient(x,y,0,x,y,r);
+    const a=(rnd()*.16).toFixed(3);
+    gr.addColorStop(0,rnd()>.5?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a/2})`);gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);
+  }
+  const img=g.getImageData(0,0,size,size),d=img.data;
+  for(let i=0;i<d.length;i+=4){const n=(rnd()-.5)*26;d[i]+=n;d[i+1]+=n;d[i+2]+=n;}
+  g.putImageData(img,0,0);
+  if(joints){g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=3;
+    for(let k=0;k<=size;k+=size/joints){g.beginPath();g.moveTo(k,0);g.lineTo(k,size);g.stroke();g.beginPath();g.moveTo(0,k);g.lineTo(size,k);g.stroke();}}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t;
+}
+const floorTex = concrete(1024,'#5d5c59',2,7); floorTex.repeat.set(5,5);
+const wallTex = concrete(512,'#3a3a39',2,19); wallTex.repeat.set(4,1);
+
+/* ---------- гараж ---------- */
+const mirror = new Reflector(new THREE.PlaneGeometry(40,40), {textureWidth:1024,textureHeight:1024,color:0x8a8a8a});
+mirror.rotation.x = -Math.PI/2; mirror.position.y = -0.012; scene.add(mirror);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40,40), new THREE.MeshStandardMaterial({map:floorTex,roughness:.62,metalness:0,transparent:true,opacity:.86}));
+floor.rotation.x = -Math.PI/2; floor.receiveShadow = true; scene.add(floor);
+
+const room = new THREE.Mesh(new THREE.BoxGeometry(26,4.6,22), new THREE.MeshStandardMaterial({map:wallTex,side:THREE.BackSide,roughness:.95}));
+room.position.y = 2.3; scene.add(room);
+// парковочная разметка
+const lineMat = new THREE.MeshStandardMaterial({color:0xcfcfc6,roughness:.8,transparent:true,opacity:.55});
+for(const z of [-1.7,1.7]){const l=new THREE.Mesh(new THREE.PlaneGeometry(6.2,.09),lineMat);l.rotation.x=-Math.PI/2;l.position.set(-.3,.002,z);scene.add(l);}
+// колонны
+const colMat = new THREE.MeshStandardMaterial({map:wallTex,roughness:.9});
+for(const [x,z] of [[-5,-4.5],[5,-4.5],[-5,4.5],[5,4.5]]){
+  const col=new THREE.Mesh(new THREE.BoxGeometry(.7,4.6,.7),colMat);col.position.set(x,2.3,z);col.castShadow=col.receiveShadow=true;scene.add(col);
+  const band=new THREE.Mesh(new THREE.BoxGeometry(.72,.5,.72),new THREE.MeshStandardMaterial({color:0xb8a23a,roughness:.7}));band.position.set(x,.25,z);scene.add(band);
+}
+// LED-полосы на потолке
+const ledMat = new THREE.MeshStandardMaterial({color:0x000000,emissive:0xdfe9ff,emissiveIntensity:4});
+const leds=[];
+for(const [x,z,len] of [[0,0,5],[-6.5,-6,4],[6.5,6,4],[-7,5,3],[7,-5.5,3]]){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(len,.04,.12),ledMat.clone());m.position.set(x,4.25,z);scene.add(m);leds.push(m);
+}
+const area = new THREE.RectAreaLight(0xe6eeff, 0, 5, .9);
+area.position.set(0,4.2,0); area.lookAt(0,0,0); scene.add(area);
+const key = new THREE.SpotLight(0xdfe7ff, 0, 14, .62, .9, 1.4);
+key.position.set(.4,4.2,.2); key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-.0004; key.shadow.radius=6;
+scene.add(key);
+scene.add(new THREE.HemisphereLight(0x9aa6b8,0x080808,.12));
+
+/* ---------- машина ---------- */
+const car = new THREE.Group(); scene.add(car);
+const paint = new THREE.MeshPhysicalMaterial({color:0xa10f18,metalness:.45,roughness:.32,clearcoat:1,clearcoatRoughness:.04});
+const glass = new THREE.MeshPhysicalMaterial({color:0x07080b,metalness:.3,roughness:.04,clearcoat:1});
+const black = new THREE.MeshStandardMaterial({color:0x0c0c0d,roughness:.7});
+const chrome = new THREE.MeshStandardMaterial({color:0x8f8f8f,metalness:.9,roughness:.45});
+const rubber = new THREE.MeshStandardMaterial({color:0x111112,roughness:.9});
+
+const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+// профиль кузова сбоку: x — длина, y — высота
+const s = new THREE.Shape();
+s.moveTo(2.05,.2); s.lineTo(2.18,.36); s.quadraticCurveTo(2.22,.6,1.9,.66);
+s.quadraticCurveTo(1.35,.76,.85,.76); s.lineTo(-.8,.8);
+s.quadraticCurveTo(-1.4,.9,-2.0,.88); s.lineTo(-2.12,.82); s.lineTo(-2.12,.3); s.lineTo(-2.0,.2);
+s.lineTo(-1.8,.2); s.absarc(-1.3,.34,.5,Math.PI,0,true); s.lineTo(-.8,.16);
+s.lineTo(.85,.16); s.absarc(1.35,.34,.5,Math.PI,0,true); s.lineTo(1.85,.2);
+const bodyGeo = new THREE.ExtrudeGeometry(s,{depth:1.64,bevelEnabled:true,bevelThickness:.12,bevelSize:.08,bevelSegments:8,curveSegments:40});
+bodyGeo.translate(0,0,-.82);
+{const p=bodyGeo.attributes.position;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);
+   const k=1-.1*ss(.45,.9,y)-.26*Math.max(0,(x-1.45)/.8)**2-.05*Math.max(0,(-x-1.75)/.45);
+   p.setZ(i,p.getZ(i)*k);}
+ bodyGeo.computeVertexNormals();}
+const body = new THREE.Mesh(bodyGeo,paint); body.castShadow=true; body.receiveShadow=true; car.add(body);
+
+// кабина
+const g2 = new THREE.Shape();
+g2.moveTo(.95,.78); g2.quadraticCurveTo(.5,1.0,.05,1.08); g2.lineTo(-.45,1.07);
+g2.quadraticCurveTo(-.78,1.0,-.98,.84); g2.lineTo(-.98,.7); g2.lineTo(.95,.7);
+const cabGeo = new THREE.ExtrudeGeometry(g2,{depth:1.2,bevelEnabled:true,bevelThickness:.06,bevelSize:.04,bevelSegments:6,curveSegments:24});
+cabGeo.translate(0,0,-.6);
+const cab = new THREE.Mesh(cabGeo,glass); cab.castShadow=true; car.add(cab);
+const roof = new THREE.Mesh(new THREE.BoxGeometry(.62,.035,1.22),paint); roof.position.set(-.2,1.112,0); car.add(roof);
+// полосы по крыше и капоту
+const stripeMat = new THREE.MeshPhysicalMaterial({color:0xf2f0ea,roughness:.3,clearcoat:1});
+for(const z of [-.13,.13]){const st=new THREE.Mesh(new THREE.BoxGeometry(.64,.038,.12),stripeMat);st.position.set(-.2,1.114,z);car.add(st);}
+// зеркала
+for(const sg of [-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(.14,.08,.16),paint);m.position.set(.72,.9,sg*.74);car.add(m);}
+
+// колёсные ниши
+const archGeo = new THREE.CylinderGeometry(.42,.42,1.7,32,1,true,0,Math.PI);
+archGeo.rotateX(Math.PI/2); archGeo.rotateZ(Math.PI/2);
+for(const x of [-1.3,1.35]){const a=new THREE.Mesh(archGeo,new THREE.MeshStandardMaterial({color:0x050505,roughness:1,side:THREE.DoubleSide}));a.position.set(x,.34,0);car.add(a);}
+
+// колёса
+function wheel(x,sg){
+  const w=new THREE.Group();
+  const tire=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.27,48).rotateX(Math.PI/2),rubber);tire.castShadow=true;w.add(tire);
+  const side=new THREE.Mesh(new THREE.TorusGeometry(.3,.045,12,48),rubber);side.position.z=sg*.12;w.add(side);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.24,.24,.03,48).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:0x1a1a1c,metalness:.8,roughness:.35}));rim.position.z=sg*.125;w.add(rim);
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(.245,.015,8,48),chrome);lip.position.z=sg*.14;w.add(lip);
+  for(let i=0;i<6;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.045,.21,.03),chrome);sp.position.set(Math.sin(i*Math.PI/3)*.11,Math.cos(i*Math.PI/3)*.11,sg*.142);sp.rotation.z=-i*Math.PI/3;w.add(sp);}
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.05,6).rotateX(Math.PI/2),chrome);hub.position.z=sg*.15;w.add(hub);
+  w.position.set(x,.34,sg*.84);car.add(w);
+}
+for(const x of [-1.3,1.35])for(const sg of [-1,1])wheel(x,sg);
+
+// номер на дверях
+function roundel(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle='#f2f0ea';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.fillStyle='#111';g.font='700 140px Oswald, Impact, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('07',128,138);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const rMat=new THREE.MeshPhysicalMaterial({map:roundel(),transparent:true,roughness:.35,clearcoat:1,polygonOffset:true,polygonOffsetFactor:-2});
+for(const sg of [-1,1]){const r=new THREE.Mesh(new THREE.CircleGeometry(.2,48),rMat);r.position.set(.15,.48,sg*.943);r.rotation.y=sg>0?0:Math.PI;car.add(r);}
+
+// перед: воздухозаборник и фары
+const intake=new THREE.Mesh(new THREE.BoxGeometry(.12,.07,1.0),black);intake.position.set(2.17,.27,0);car.add(intake);
+const headMat=new THREE.MeshStandardMaterial({color:0x222222,emissive:0xfff4e0,emissiveIntensity:.15,roughness:.1});
+for(const sg of [-1,1]){const h=new THREE.Mesh(new THREE.SphereGeometry(.1,24,16),headMat);h.scale.set(.6,.7,1.3);h.position.set(2.16,.56,sg*.5);car.add(h);}
+const heads=[];
+for(const sg of [-1,1]){const sl=new THREE.SpotLight(0xfff1dc,0,18,.42,.6,1.2);sl.position.set(2.2,.56,sg*.5);sl.target.position.set(8,0,sg*.9);car.add(sl,sl.target);heads.push(sl);}
+
+// зад: решётка, фонари, выхлоп
+const grille=new THREE.Mesh(new THREE.BoxGeometry(.05,.22,1.45),black);grille.position.set(-2.19,.43,0);car.add(grille);
+const tailMat=new THREE.MeshStandardMaterial({color:0x200000,emissive:0xff1010,emissiveIntensity:0});
+for(const z of [-.72,-.52,.52,.72]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.068,.068,.03,32).rotateZ(Math.PI/2),tailMat);t.position.set(-2.205,.68,z);car.add(t);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.072,.012,8,32).rotateY(Math.PI/2),chrome);ring.position.set(-2.215,.68,z);car.add(ring);}
+for(const z of [-.22,.22]){const e=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.16,24).rotateZ(Math.PI/2),chrome);e.position.set(-2.22,.3,z);car.add(e);
+  const ei=new THREE.Mesh(new THREE.CircleGeometry(.038,24).rotateY(-Math.PI/2),black);ei.position.set(-2.301,.3,z);car.add(ei);}
+const redGlow=new THREE.PointLight(0xff1a14,0,7,1.6);redGlow.position.set(-2.7,.6,0);car.add(redGlow);
+car.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+car.rotation.y = -.35;
+
+/* ---------- пост-обработка ---------- */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1,1),.8,.55,.93);
+composer.addPass(bloom); composer.addPass(new OutputPass());
+
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;
+  // в узком кадре (телефон или рамка 9:16) расширяем угол обзора, чтобы машина помещалась
+  const a=document.body.classList.contains('reel')?Math.min(w/h,.5625):w/h;
+  camera.fov=a>=1.5?32:THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(THREE.MathUtils.degToRad(16))*1.2/a));
+  camera.updateProjectionMatrix();}
+addEventListener('resize',resize); resize();
+
+/* ---------- интерфейс ---------- */
+const colors=[['Красный',0xa10f18],['Чёрный',0x0e0e10],['Белый',0xe8e6e0],['Голубой',0x6fa8cf],['Серебро',0x9a9fa5],['Зелёный',0x0f3d2a]];
+const sw=document.getElementById('sw');
+sw.innerHTML=colors.map(([n,c],i)=>`<button aria-label="${n}" title="${n}" aria-pressed="${i===0}" data-i="${i}" style="background:#${c.toString(16).padStart(6,'0')}"></button>`).join('');
+sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;paint.color.setHex(colors[b.dataset.i][1]);for(const x of sw.children)x.setAttribute('aria-pressed',x===b);});
+const bL=document.getElementById('bLights'),bO=document.getElementById('bOrbit'),bR=document.getElementById('bReel');
+let lightsOn=false, orbit=!reduce;
+bO.setAttribute('aria-pressed',orbit);
+bL.onclick=()=>{lightsOn=!lightsOn;bL.setAttribute('aria-pressed',lightsOn);};
+bO.onclick=()=>{orbit=!orbit;bO.setAttribute('aria-pressed',orbit);if(orbit)syncOrbit();};
+bR.onclick=()=>{document.body.classList.toggle('reel');bR.setAttribute('aria-pressed',document.body.classList.contains('reel'));resize();};
+const toggleClean=()=>document.body.classList.toggle('clean');
+document.getElementById('bClean').onclick=toggleClean;
+document.getElementById('show').onclick=toggleClean;
+addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H'||e.key==='р'||e.key==='Р')toggleClean();});
+controls.addEventListener('start',()=>{orbit=false;bO.setAttribute('aria-pressed',false);});
+
+/* ---------- анимация ---------- */
+let ang=Math.atan2(camera.position.z,camera.position.x), tt=0;
+function syncOrbit(){const p=camera.position;ang=Math.atan2(p.z,p.x);}
+const clock=new THREE.Clock();
+let ign=reduce?1:0;
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.05); tt+=dt;
+  // «зажигание»: свет гаража и фонари загораются за первые секунды
+  ign=Math.min(1,ign+dt*.45);
+  const flick=ign<1&&Math.sin(tt*40)>.6?.35:1;
+  const lit=ss(.0,.6,ign)*flick;
+  area.intensity=7*lit; key.intensity=70*lit;
+  for(const m of leds)m.material.emissiveIntensity=4*lit;
+  const tl=ss(.55,1,ign);
+  tailMat.emissiveIntensity=9*tl; redGlow.intensity=5*tl;
+  const hl=lightsOn?1:0;
+  for(const h of heads)h.intensity+=(60*hl-h.intensity)*.15;
+  headMat.emissiveIntensity+=((lightsOn?8:.15)-headMat.emissiveIntensity)*.15;
+  if(orbit){
+    ang+=dt*.11;
+    const r=6.3+1.3*Math.sin(tt*.19), y=.75+.55*(.5+.5*Math.sin(tt*.13+1));
+    camera.position.set(Math.cos(ang)*r,y,Math.sin(ang)*r);
+  }
+  controls.update();
+  composer.render();
+});
+requestAnimationFrame(()=>document.getElementById('load').classList.add('done'));
+}
+</script>
+</body>
+</html>
