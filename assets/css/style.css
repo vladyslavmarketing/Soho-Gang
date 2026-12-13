@@ -862,8 +862,11 @@ html.js .hero__hint { transition-delay: .9s; }
 
 html.js:not(.is-loaded) .nav { opacity: 0; translate: 0 -14px; }
 html.js:not(.is-loaded) .hero__title .line > span { top: 2.3em; }
+/* The lead is the largest text of the first screen on a phone (the LCP
+   element). Hidden until is-loaded it was painted 2 s late (PageSpeed,
+   2026-12-13), so it only slides: it is visible from the first paint. */
+html.js:not(.is-loaded) .hero__lead { translate: 0 22px; }
 html.js:not(.is-loaded) .hero__eyebrow,
-html.js:not(.is-loaded) .hero__lead,
 html.js:not(.is-loaded) .hero__actions,
 html.js:not(.is-loaded) .hero__where,
 html.js:not(.is-loaded) .hero__perks { opacity: 0; translate: 0 22px; }
