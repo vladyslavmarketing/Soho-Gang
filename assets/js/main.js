@@ -1574,6 +1574,7 @@
       request.then(function () {
         setSending(false);
         showSuccess();
+        try { win.dispatchEvent(new CustomEvent('ae:lead')); } catch (err) {}
       }, function () {
         setSending(false);
         if (formErr) formErr.textContent = 'Не получилось отправить. Проверь интернет и' + NBSP + 'нажми «Написать нам» ещё раз' + NBSP +
