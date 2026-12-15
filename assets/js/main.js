@@ -1555,6 +1555,27 @@
       }
     }
 
+    /* Campaign tags (utm_*, gclid, fbclid) of the visit. Kept for the tab's
+       session so they survive a move to another page before the form is sent;
+       the first tagged URL wins. */
+    function campaignTags() {
+      var KEY = 'ae-studio:utm';
+      var found = {}, any = false;
+      try {
+        new URLSearchParams(win.location.search).forEach(function (v, k) {
+          k = k.toLowerCase();
+          if ((k.indexOf('utm_') === 0 || k === 'gclid' || k === 'fbclid') && v) { found[k] = v.slice(0, 200); any = true; }
+        });
+      } catch (err) {}
+      try {
+        var saved = win.sessionStorage.getItem(KEY);
+        if (saved) return JSON.parse(saved);
+        if (any) win.sessionStorage.setItem(KEY, JSON.stringify(found));
+      } catch (err) {}
+      return any ? found : null;
+    }
+    campaignTags();
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (sending) return;
@@ -1562,6 +1583,8 @@
       var data = collect();
       data.adult = true;
       data.consent = true;
+      var utm = campaignTags();
+      if (utm) data.utm = utm;
       var endpoint = (form.getAttribute('data-endpoint') || '').trim();
       setSending(true);
       var request = endpoint && win.fetch
