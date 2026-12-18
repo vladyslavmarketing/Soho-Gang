@@ -1621,6 +1621,9 @@
       img.className = 'plat__logo';
       img.alt = '';
       img.decoding = 'async';
+      /* Intrinsic size from the markup: the browser keeps the logo's box before the file arrives. */
+      var size = /^(\d+)x(\d+)$/.exec(p.getAttribute('data-logo-size') || '');
+      if (size) { img.width = +size[1]; img.height = +size[2]; }
       img.addEventListener('load', function () { p.classList.add('has-logo'); });
       img.src = src;
       p.insertBefore(img, name);
